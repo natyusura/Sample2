@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLAZE ATHLETICS | 陸上競技クラブ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-color: #ffffff;
+            --accent-color: #d4ff00; /* VECTIVのようなネオンイエロー */
+            --gray: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', 'Noto Sans JP', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* 共通のスクロール演出（下からふわっと浮き上がる） */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 1.2s cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Header --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference; /* 背景によって色が変わるクールな演出 */
+        }
+        .logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+        }
+        nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+        }
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--accent-color);
+            transition: 0.3s ease;
+        }
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        /* 背景映像の代わりのグラデーション＆ノイズ */
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #000000, #1a1a1a);
+            z-index: -2;
+        }
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(var(--gray) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+            z-index: -1;
+        }
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+        }
+        .hero-title {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .hero-title span {
+            display: block;
+            transform: translateY(100%);
+            animation: textReveal 1s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+        }
+        .hero-title span:nth-child(2) {
+            color: var(--accent-color);
+            animation-delay: 0.2s;
+        }
+        .hero-subtitle {
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards 0.8s;
+        }
+
+        /* --- Sections --- */
+        section {
+            padding: 150px 10%;
+        }
+        .section-title {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+            border-left: 5px solid var(--accent-color);
+            padding-left: 20px;
+        }
+
+        /* Concept Section */
+        .concept-text {
+            font-size: 1.5rem;
+            line-height: 2;
+            max-width: 800px;
+            font-weight: 700;
+        }
+        .concept-text span {
+            color: var(--accent-color);
+        }
+
+        /* Team / Grid Section */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+        .grid-item {
+            position: relative;
+            overflow: hidden;
+            background: var(--gray);
+            height: 400px;
+            display: flex;
+            align-items: flex-end;
+            padding: 30px;
+            cursor: pointer;
+        }
+        .grid-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            z-index: 1;
+            transition: 0.5s ease;
+        }
+        .grid-item:hover::before {
+            opacity: 0.5;
+        }
+        /* 画像の代わりのプレースホルダー */
+        .grid-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+            z-index: 0;
+        }
+        .grid-item:hover .grid-img {
+            transform: scale(1.1);
+        }
+        .grid-content {
+            position: relative;
+            z-index: 2;
+        }
+        .grid-content h3 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        /* --- Footer --- */
+        footer {
+            background: #000;
+            padding: 80px 10%;
+            text-align: center;
+            border-top: 1px solid var(--gray);
+        }
+        .cta-btn {
+            display: inline-block;
+            padding: 20px 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--bg-color);
+            background-color: var(--accent-color);
+            text-decoration: none;
+            border-radius: 50px;
+            transition: 0.3s ease;
+            margin-bottom: 50px;
+        }
+        .cta-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(212, 255, 0, 0.3);
+        }
+
+        /* --- Animations --- */
+        @keyframes textReveal {
+            to { transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 3.5rem; }
+            nav { display: none; } /* スマホ時はメニューを隠す（実装省略） */
+            section { padding: 100px 5%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">BLAZE</div>
+        <nav>
+            <ul>
+                <li><a href="#concept">Concept</a></li>
+                <li><a href="#teams">Teams</a></li>
+                <li><a href="#join">Join Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span>UNLOCK YOUR</span>
+                <span>MAX SPEED.</span>
+            </h1>
+            <p class="hero-subtitle">次世代の走りを、ここから。</p>
+        </div>
+    </section>
+
+    <section id="concept">
+        <h2 class="section-title reveal">CONCEPT</h2>
+        <p class="concept-text reveal">
+            圧倒的な<span>推進力</span>と、揺るぎない<span>メンタル</span>。<br>
+            私たちはただ走るのではない。重力に逆らい、己の限界を再定義する。<br><br>
+            最新のトレーニング理論と、トップアスリート達の知見を結集した<br>
+            全く新しい陸上競技クラブチーム、誕生。
+        </p>
+    </section>
+
+    <section id="teams">
+        <h2 class="section-title reveal">CATEGORIES</h2>
+        <div class="grid-container">
+            <div class="grid-item reveal">
+                <div class="grid-img" style="background: url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;"></div>
+                <div class="grid-content">
+                    <h3>SPRINT</h3>
+                    <p>0.01秒を削り出す、爆発的なスプリント力の追求。</p>
+                </div>
+            </div>
+            <div class="grid-item reveal" style="transition-delay: 0.2s;">
+                <div class="grid-img" style="background: url('https://images.unsplash.com/photo-1552674605-15c214e69b05?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;"></div>
+                <div class="grid-content">
+                    <h3>DISTANCE</h3>
+                    <p>強靭な心肺機能とペースメイクを磨く長距離部門。</p>
+                </div>
+            </div>
+            <div class="grid-item reveal" style="transition-delay: 0.4s;">
+                <div class="grid-img" style="background: url('https://images.unsplash.com/photo-1574680096145-d05b474e2155?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') center/cover;"></div>
+                <div class="grid-content">
+                    <h3>JUMP & THROW</h3>
+                    <p>重力からの解放。力と技術の完璧な融合。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="join">
+        <a href="#" class="cta-btn reveal">JOIN THE TEAM</a>
+        <p class="reveal" style="font-size: 0.8rem; color: #666; transition-delay: 0.2s;">
+            &copy; 2026 BLAZE ATHLETICS. All Rights Reserved.
+        </p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15 // 15%見えたらアニメーション発火
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        // 一度発火したら監視を解除する場合
+                        // observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            const revealElements = document.querySelectorAll('.reveal');
+            revealElements.forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
